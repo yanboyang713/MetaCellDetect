@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.20)  8 DEC 2026 14:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.20)  8 DEC 2026 14:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1187,7 +1187,7 @@ Package rerunfilecheck Info: File `final-report.out' has not changed.
 Here is how much of TeX's memory you used:
  21563 strings out of 467525
  347780 string characters out of 5425860
- 841399 words of memory out of 5000000
+ 841396 words of memory out of 5000000
  49439 multiletter control sequences out of 15000+600000
  798017 words of font info for 422 fonts, out of 8000000 for 9000
  1302 hyphenation exceptions out of 8191
