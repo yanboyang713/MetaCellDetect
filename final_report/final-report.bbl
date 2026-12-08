@@ -1,0 +1,291 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{19}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Amato et~al\mbox{.}(1998)]%
+        {amato1998}
+\bibfield{author}{\bibinfo{person}{Nancy~M. Amato}, \bibinfo{person}{O.~Burchan
+  Bayazit}, \bibinfo{person}{Lucia~K. Dale}, \bibinfo{person}{Christopher
+  Jones}, {and} \bibinfo{person}{Daniel Vallejo}.}
+  \bibinfo{year}{1998}\natexlab{}.
+\newblock \showarticletitle{Choosing Good Distance Metrics and Local Planners
+  for Probabilistic Roadmap Methods}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the IEEE International Conference on Robotics and Automation}},
+  Vol.~\bibinfo{volume}{1}. \bibinfo{publisher}{IEEE},
+  \bibinfo{address}{Leuven, Belgium}, \bibinfo{pages}{630--637}.
+\newblock
+\href{https://doi.org/10.1109/ROBOT.1998.677043}{doi:\nolinkurl{10.1109/ROBOT.1998.677043}}
+
+
+\bibitem[Burns(1964)]%
+        {burns1964}
+\bibfield{author}{\bibinfo{person}{William~R. Burns}.}
+  \bibinfo{year}{1964}\natexlab{}.
+\newblock \showarticletitle{Some Statistical Parameters Related to the
+  Nakagami-Rice Probability Distribution}.
+\newblock \bibinfo{journal}{\emph{Radio Science}} \bibinfo{volume}{68D},
+  \bibinfo{number}{4} (\bibinfo{year}{1964}), \bibinfo{pages}{429--434}.
+\newblock
+
+
+\bibitem[Chandola et~al\mbox{.}(2009)]%
+        {chandola2009}
+\bibfield{author}{\bibinfo{person}{Varun Chandola}, \bibinfo{person}{Arindam
+  Banerjee}, {and} \bibinfo{person}{Vipin Kumar}.}
+  \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Anomaly Detection: A Survey}.
+\newblock \bibinfo{journal}{\emph{Comput. Surveys}} \bibinfo{volume}{41},
+  \bibinfo{number}{3}, Article \bibinfo{articleno}{15} (\bibinfo{year}{2009}),
+  \bibinfo{numpages}{58}~pages.
+\newblock
+\href{https://doi.org/10.1145/1541880.1541882}{doi:\nolinkurl{10.1145/1541880.1541882}}
+
+
+\bibitem[Chen et~al\mbox{.}(2018)]%
+        {chen2018}
+\bibfield{author}{\bibinfo{person}{Tsong~Yueh Chen}, \bibinfo{person}{Fei-Ching
+  Kuo}, \bibinfo{person}{Huai Liu}, \bibinfo{person}{Pak-Lok Poon},
+  \bibinfo{person}{Dave Towey}, \bibinfo{person}{T.~H. Tse}, {and}
+  \bibinfo{person}{Zhi~Quan Zhou}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Metamorphic Testing: A Review of Challenges and
+  Opportunities}.
+\newblock \bibinfo{journal}{\emph{Comput. Surveys}} \bibinfo{volume}{51},
+  \bibinfo{number}{1}, Article \bibinfo{articleno}{4} (\bibinfo{year}{2018}),
+  \bibinfo{numpages}{27}~pages.
+\newblock
+\href{https://doi.org/10.1145/3143561}{doi:\nolinkurl{10.1145/3143561}}
+
+
+\bibitem[Doshi-Velez and Kim(2017)]%
+        {doshi2017}
+\bibfield{author}{\bibinfo{person}{Finale Doshi-Velez} {and}
+  \bibinfo{person}{Been Kim}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \bibinfo{title}{Towards a Rigorous Science of Interpretable Machine
+  Learning}.
+\newblock
+\showeprint[arxiv]{1702.08608}~[stat.ML]
+
+
+\bibitem[Elkadi et~al\mbox{.}(2023)]%
+        {elkadi2023}
+\bibfield{author}{\bibinfo{person}{Melissa Elkadi}, \bibinfo{person}{Deokseong
+  Kim}, \bibinfo{person}{Ejaz Ahmed}, \bibinfo{person}{Anh Le},
+  \bibinfo{person}{Moein Sadeghi}, \bibinfo{person}{Paul Russell}, {and}
+  \bibinfo{person}{Bo Ryu}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Open Source-Based Over-the-Air 5G New Radio
+  Sidelink Testbed}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE
+  Military Communications Conference}}. \bibinfo{publisher}{IEEE},
+  \bibinfo{address}{Boston, MA, USA}, \bibinfo{pages}{63--70}.
+\newblock
+\href{https://doi.org/10.1109/MILCOM58377.2023.10356257}{doi:\nolinkurl{10.1109/MILCOM58377.2023.10356257}}
+
+
+\bibitem[Emmott et~al\mbox{.}(2013)]%
+        {emmott2013}
+\bibfield{author}{\bibinfo{person}{Andrew~F. Emmott},
+  \bibinfo{person}{Shubhomoy Das}, \bibinfo{person}{Thomas Dietterich},
+  \bibinfo{person}{Alan Fern}, {and} \bibinfo{person}{Weng-Keen Wong}.}
+  \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Systematic Construction of Anomaly Detection
+  Benchmarks from Real Data}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  ACM SIGKDD Workshop on Outlier Detection and Description}}.
+  \bibinfo{publisher}{ACM}, \bibinfo{address}{Chicago, IL, USA},
+  \bibinfo{pages}{1--6}.
+\newblock
+
+
+\bibitem[Kibria et~al\mbox{.}(2018)]%
+        {kibria2018}
+\bibfield{author}{\bibinfo{person}{Md.~Golam Kibria}, \bibinfo{person}{Kien
+  Nguyen}, \bibinfo{person}{Gabriel~P. Villardi}, \bibinfo{person}{Ou Zhao},
+  \bibinfo{person}{Kenta Ishizu}, {and} \bibinfo{person}{Fumihide Kojima}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Big Data Analytics, Machine Learning, and
+  Artificial Intelligence in Next-Generation Wireless Networks}.
+\newblock \bibinfo{journal}{\emph{IEEE Access}}  \bibinfo{volume}{6}
+  (\bibinfo{year}{2018}), \bibinfo{pages}{32328--32338}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2020)]%
+        {li2020}
+\bibfield{author}{\bibinfo{person}{Yapu Li}, \bibinfo{person}{Weimin Wang},
+  \bibinfo{person}{Huaqiang Gao}, \bibinfo{person}{Yongle Wu},
+  \bibinfo{person}{Ming Su}, \bibinfo{person}{Jingchao Wang}, {and}
+  \bibinfo{person}{Yuanan Liu}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Air-to-Ground 3D Channel Modeling for UAV Based on
+  Gauss-Markov Mobile Model}.
+\newblock \bibinfo{journal}{\emph{AEU -- International Journal of Electronics
+  and Communications}}  \bibinfo{volume}{114}, Article
+  \bibinfo{articleno}{152995} (\bibinfo{year}{2020}),
+  \bibinfo{numpages}{12}~pages.
+\newblock
+\href{https://doi.org/10.1016/j.aeue.2019.152995}{doi:\nolinkurl{10.1016/j.aeue.2019.152995}}
+
+
+\bibitem[Liu et~al\mbox{.}(2019)]%
+        {liu2019}
+\bibfield{author}{\bibinfo{person}{Wei Liu}, \bibinfo{person}{Yu Xia},
+  \bibinfo{person}{Jinwei Xu}, \bibinfo{person}{Shunren Hu}, {and}
+  \bibinfo{person}{Rong Luo}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Revisiting Link Quality Metrics for Wireless Sensor
+  Networks}. In \bibinfo{booktitle}{\emph{Proceedings of the 2019 IEEE 5th
+  International Conference on Computer and Communications}}.
+  \bibinfo{publisher}{IEEE}, \bibinfo{address}{Chengdu, China},
+  \bibinfo{pages}{597--602}.
+\newblock
+\href{https://doi.org/10.1109/ICCC47050.2019.9064098}{doi:\nolinkurl{10.1109/ICCC47050.2019.9064098}}
+
+
+\bibitem[Nakamura et~al\mbox{.}(2016)]%
+        {nakamura2016}
+\bibfield{author}{\bibinfo{person}{Mitsuki Nakamura}, \bibinfo{person}{Motoharu
+  Sasaki}, \bibinfo{person}{Minoru Inomata}, {and} \bibinfo{person}{Takeshi
+  Onizawa}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{The Effect of Human Body Blockage to Path Loss
+  Characteristics in Crowded Areas}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the International Symposium on Antennas and Propagation}}.
+  \bibinfo{publisher}{IEICE}, \bibinfo{address}{Okinawa, Japan},
+  \bibinfo{pages}{218--219}.
+\newblock
+
+
+\bibitem[Perkins et~al\mbox{.}(2002)]%
+        {perkins2002}
+\bibfield{author}{\bibinfo{person}{D.~D. Perkins}, \bibinfo{person}{H.~D.
+  Hughes}, {and} \bibinfo{person}{C.~B. Owen}.}
+  \bibinfo{year}{2002}\natexlab{}.
+\newblock \showarticletitle{Factors Affecting the Performance of Ad Hoc
+  Networks}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE International
+  Conference on Communications}}, Vol.~\bibinfo{volume}{4}.
+  \bibinfo{publisher}{IEEE}, \bibinfo{address}{New York, NY, USA},
+  \bibinfo{pages}{2048--2052}.
+\newblock
+\href{https://doi.org/10.1109/ICC.2002.997208}{doi:\nolinkurl{10.1109/ICC.2002.997208}}
+
+
+\bibitem[Sun et~al\mbox{.}(2023)]%
+        {sun2023}
+\bibfield{author}{\bibinfo{person}{Yuhe Sun}, \bibinfo{person}{Zuohua Ding},
+  \bibinfo{person}{Hongyun Huang}, \bibinfo{person}{Senhao Zou}, {and}
+  \bibinfo{person}{Mingyue Jiang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Metamorphic Testing of Relation Extraction Models}.
+\newblock \bibinfo{journal}{\emph{Algorithms}} \bibinfo{volume}{16},
+  \bibinfo{number}{2}, Article \bibinfo{articleno}{102} (\bibinfo{year}{2023}),
+  \bibinfo{numpages}{18}~pages.
+\newblock
+\href{https://doi.org/10.3390/a16020102}{doi:\nolinkurl{10.3390/a16020102}}
+
+
+\bibitem[Titouna et~al\mbox{.}(2020)]%
+        {titouna2020}
+\bibfield{author}{\bibinfo{person}{Chafiq Titouna}, \bibinfo{person}{Farid
+  Nait-Abdesselam}, {and} \bibinfo{person}{Hassine Moungla}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{An Online Anomaly Detection Approach for Unmanned
+  Aerial Vehicles}. In \bibinfo{booktitle}{\emph{Proceedings of the 2020
+  International Wireless Communications and Mobile Computing Conference}}.
+  \bibinfo{publisher}{IEEE}, \bibinfo{address}{Limassol, Cyprus},
+  \bibinfo{pages}{469--474}.
+\newblock
+\href{https://doi.org/10.1109/IWCMC48107.2020.9148073}{doi:\nolinkurl{10.1109/IWCMC48107.2020.9148073}}
+
+
+\bibitem[Wang et~al\mbox{.}(2022)]%
+        {wang2022}
+\bibfield{author}{\bibinfo{person}{Weili Wang}, \bibinfo{person}{Omid Abbasi},
+  \bibinfo{person}{Halim Yanikomeroglu}, \bibinfo{person}{Chengchao Liang},
+  \bibinfo{person}{Lun Tang}, {and} \bibinfo{person}{Qianbin Chen}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{VHetNets for AI and AI for VHetNets: An Anomaly
+  Detection Case Study for Ubiquitous IoT}.
+\newblock
+\showeprint[arxiv]{2210.08132}~[cs.NI]
+\newblock
+\shownote{arXiv:2210.08132}.
+
+
+\bibitem[Yan et~al\mbox{.}(2019)]%
+        {yan2019}
+\bibfield{author}{\bibinfo{person}{Boyang Yan}, \bibinfo{person}{Brian Yecies},
+  {and} \bibinfo{person}{Zhi~Quan Zhou}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Metamorphic Relations for Data Validation: A Case
+  Study of Translated Text Messages}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the IEEE/ACM 4th International Workshop on Metamorphic Testing}}.
+  \bibinfo{publisher}{IEEE}, \bibinfo{address}{Montreal, QC, Canada},
+  \bibinfo{pages}{70--77}.
+\newblock
+
+
+\bibitem[Yuan et~al\mbox{.}(2017)]%
+        {yuan2017}
+\bibfield{author}{\bibinfo{person}{Dingwen Yuan}, \bibinfo{person}{Salil~S.
+  Kanhere}, {and} \bibinfo{person}{Matthias Hollick}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Instrumenting Wireless Sensor Networks---A Survey
+  on the Metrics That Matter}.
+\newblock \bibinfo{journal}{\emph{Pervasive and Mobile Computing}}
+  \bibinfo{volume}{37} (\bibinfo{year}{2017}), \bibinfo{pages}{45--62}.
+\newblock
+\href{https://doi.org/10.1016/j.pmcj.2016.10.001}{doi:\nolinkurl{10.1016/j.pmcj.2016.10.001}}
+
+
+\bibitem[Zhang et~al\mbox{.}(2021)]%
+        {zhang2021}
+\bibfield{author}{\bibinfo{person}{Yu Zhang}, \bibinfo{person}{Peter Ti\~no},
+  \bibinfo{person}{Ale\v{s} Leonardis}, {and} \bibinfo{person}{Ke Tang}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{A Survey on Neural Network Interpretability}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Emerging Topics in
+  Computational Intelligence}} \bibinfo{volume}{5}, \bibinfo{number}{5}
+  (\bibinfo{year}{2021}), \bibinfo{pages}{726--742}.
+\newblock
+\href{https://doi.org/10.1109/TETCI.2021.3100641}{doi:\nolinkurl{10.1109/TETCI.2021.3100641}}
+
+
+\bibitem[Zhou and Sun(2019)]%
+        {zhou2019}
+\bibfield{author}{\bibinfo{person}{Zhi~Quan Zhou} {and} \bibinfo{person}{Liqun
+  Sun}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Metamorphic Testing of Driverless Cars}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{62},
+  \bibinfo{number}{3} (\bibinfo{year}{2019}), \bibinfo{pages}{70--76}.
+\newblock
+\href{https://doi.org/10.1145/3282486}{doi:\nolinkurl{10.1145/3282486}}
+
+
+\end{thebibliography}

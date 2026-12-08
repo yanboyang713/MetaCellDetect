@@ -1,0 +1,297 @@
+% Main manuscript for the MetaCellDetect research project.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{amsmath}
+\usepackage{subcaption}
+\graphicspath{{figures/}}
+\setcopyright{none}
+\settopmatter{printacmref=false,printccs=false,printfolios=false}
+\begin{document}
+\title{MetaCellDetect: Metamorphic Testing-Based Anomaly Detection for Cellular Sidelink Networks}
+\titlenote{\href{https://github.com/yanboyang713/CS6501-metadetect.git}{Project GitHub repository}}
+\titlenote{\href{https://docs.google.com/presentation/d/140V_ubxsPscEBdeIAeralDwDagZ0aFWvyAihYw7b5Dw/edit?usp=sharing}{Project presentation slides}}
+\author{Boyang Yan}
+\affiliation{\institution{University of Virginia}\city{Charlottesville}\state{VA}\country{USA}}
+\email{rhe9cf@virginia.edu}
+\author{Valli Arunachalam}
+\affiliation{\institution{University of Virginia}\city{Charlottesville}\state{VA}\country{USA}}
+\author{Mason Baldwin}
+\affiliation{\institution{University of Virginia}\city{Charlottesville}\state{VA}\country{USA}}
+\begin{abstract}
+Cellular sidelink supports direct communication among nearby devices, but changing geometry and channel conditions complicate fault diagnosis. This paper presents MetaCellDetect, a research framework that uses domain-defined metamorphic relations to reason about whether communication measurements change consistently with link distance. We distinguish the intended framework from the repository implementation. The checked-in prototype uses ns-3.37 to simulate a static, linear Wi-Fi ad hoc topology, records packet and queue events to PostgreSQL, and includes notebook code for time-binned visualizations. It does not implement a cellular sidelink stack, a correlation-based detector, automated anomaly localization, or an OAI handover workflow. The original project report includes exploratory queue-drop and packet-reception heat maps, but the underlying trace data and a controlled comparative evaluation are not present in the repository. We formalize the proposed directional relations and identify which measurements are currently collected. Integration with OpenAirInterface (OAI) and its RFSimulator is a planned future direction for repeatable validation against an open-source 5G NR sidelink stack; it has not yet been implemented. Statistical detection and recovery automation also remain future work. The available artifacts support a feasibility prototype for trace collection and visualization, not a validated anomaly-detection system or a quantitative claim that one metric is superior.
+
+
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Future wireless systems will be built from tightly coupled space, air, and ground segments rather than a single fixed infrastructure tier \cite{kibria2018,wang2022}. In that setting, cellular sidelink is especially important because it allows nearby devices to communicate directly when routing everything through a base station is inefficient, delayed, or impossible \cite{elkadi2023}. The capability is attractive for UAV-assisted missions, low-altitude coverage extension, search-and-rescue operations, and temporary networking during outages, where nodes must continue exchanging data even as topology changes rapidly \cite{titouna2020}.
+
+This operating environment is also fragile. Mobility changes link geometry from one moment to the next, while shadowing, interference, congestion, and partial blockage can degrade the communication path without warning \cite{nakamura2016,perkins2002}. In a UAV-enabled sidelink network, a small physical disruption can quickly surface as lower signal quality, higher delay, packet loss, or unstable throughput. Operators therefore need a way to identify abnormal behavior early enough to reroute traffic, change bands, or reconfigure the mission before a local failure cascades into a system-wide disruption \cite{chandola2009}.
+
+Many current anomaly-detection pipelines approach this problem with machine learning \cite{kibria2018,titouna2020}. Those methods can be effective, but they often trade transparency for predictive power. A model may raise an alarm without explaining which network relation was violated or why a particular link is suspicious. The problem becomes harder when we try to test the detector itself. Traditional testing assumes a reliable oracle: for each input, the tester knows the expected output in advance. That assumption breaks down for complex wireless systems because the exact response depends on mobility, interference, contention, and stochastic channel effects. Even expert review is expensive when every scenario must be interpreted manually \cite{doshi2017,zhang2021}.
+
+MetaCellDetect addresses this gap by framing anomaly analysis for cellular sidelink as a metamorphic-testing problem \cite{chen2018}. Rather than requiring one exact expected output, the proposed method checks whether a known relation between related inputs and outputs holds after a controlled change. A source state contains network geometry and traffic conditions; a follow-up state represents a later or transformed scenario. Their corresponding PHY and MAC measurements can then be compared against a specified relation. A violation would provide evidence for investigation, subject to the relation's assumptions and a calibrated decision rule.
+
+MetaCellDetect is organized around a single goal: making anomaly detection for sidelink communications interpretable, topology-aware, and practical for early-stage security analysis.
+
+The project is guided by three research questions:
+
+\begin{itemize}
+
+\item How can we evaluate sidelink behavior without depending on a precise test oracle for every network state?
+
+\item Which communication metrics are most useful for isolating an abnormal link once topology and distance are known?
+
+\item Can the same interpretable signals that detect current failures also support future failure prediction?
+
+\end{itemize}
+
+\section{Background}
+
+\subsection{Cellular Sidelink in UAV-Assisted Networks}
+
+Cellular sidelink extends the idea of device-to-device communication to settings where nearby nodes exchange traffic directly over a proximity link, often identified with the PC5 interface in 5G-style systems \cite{elkadi2023}. For UAV-assisted networking, this communication mode is appealing because it reduces dependence on a stable infrastructure path and allows airborne and ground nodes to continue coordinating when connectivity to the core network is weak or intermittent. A minimal deployment may consist of one ground station and several UAV nodes that relay telemetry, sensing data, or video along a changing path. Figure~\ref{fig:sidelink} shows a representative cellular sidelink layout, including in-network, partial in-network, and off-network operation with relay support.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{cellular-sidelink}
+  \caption{Representative cellular sidelink architecture. The diagram highlights gNB-assisted sidelink operation, relay-based partial in-network communication, and off-network sidelink operation over the PC5/V5 interface.}
+  \Description{Schematic of cellular sidelink modes: gNB-assisted, relay-assisted, and off-network direct communication.}
+  \label{fig:sidelink}
+\end{figure}
+
+In this kind of system, geometry matters. As nodes move, the Euclidean distance between them changes, and so do the observable communication metrics at the physical and MAC layers. A shorter distance does not guarantee perfect performance, but it often improves received power, packet delivery, and throughput when other conditions remain comparable. When that expected trend is broken, the mismatch is itself informative because it suggests interference, blockage, jamming, congestion, or another abnormal event \cite{nakamura2016,perkins2002}.
+
+\subsection{Why the Oracle Problem Appears}
+
+Testing a wireless anomaly detector is difficult because the network does not produce one deterministic answer for every input. A link may experience fading, contention, retransmissions, and mobility-induced variation even under the same high-level scenario. In practice, that means it is unrealistic to write down the exact throughput, delay, or corruption rate that should appear at every instant for every topology. The absence of a trustworthy expected-output oracle is one reason why anomaly detection in wireless systems so often drifts toward data-heavy heuristics or black-box models \cite{chandola2009,chen2018}.
+
+The oracle problem is especially visible in UAV-enabled sidelink networks. The state space is large, multiple nodes interact at once, and the environment changes continuously. As a result, a test strategy that depends on exact expected values is brittle. What remains more stable are the domain relations that should usually hold between geometry and communication quality.
+
+\subsection{Metamorphic Testing}
+
+Metamorphic testing offers a way to test systems even when a traditional oracle is unavailable. Instead of checking whether one output is numerically correct in isolation, it checks whether a relation between multiple executions is preserved \cite{chen2018}. The classic textbook example is that \(\sin(x)\) and \(\sin(\pi-x)\) should match after the input transformation \(x\to\pi-x\). The tester does not need to know the exact value of either output in advance; the important question is whether the relation survives the transformation. The same principle has already been used in domains ranging from data validation to autonomous systems \cite{yan2019,zhou2019}.
+
+MetaCellDetect applies the same principle to wireless anomaly analysis. A source input is a network state, such as node locations and traffic conditions; a follow-up input is a related state, observed later or after a controlled mobility change. Their outputs are measurements collected from the network stack. A metamorphic relation specifies how those measurements are expected to change with geometry. A sustained violation could indicate anomalous behavior, but only after the relation is validated for the operating conditions.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{metamorphic-pipeline}
+  \caption{Metamorphic-relation view of the detector pipeline. A source input and its follow-up input produce paired network outputs, while the metamorphic relation checks whether the expected correlation between the two outputs is preserved after the input transformation.}
+  \Description{Block diagram connecting source and follow-up inputs and outputs through a metamorphic relation check.}
+  \label{fig:metamorphic-pipeline}
+\end{figure}
+
+\subsection{Metrics and Metamorphic Relations}
+
+The research framework would compare topology and communication traces for a selected link. Its candidate metric set follows common PHY/MAC link-quality categories; it is a target instrumentation specification, not a list of values all emitted by the current program. In the checked-in source, the receiver callback records signal and noise levels, channel frequency, transmit-vector parameters, packet size, and packet identifier. Other callbacks record packet drops and MAC queue drops. No 3D mobility trace is produced because nodes remain stationary.
+
+The project report identifies eight candidate PHY/MAC metrics and a separate burstiness-oriented \(\beta\) factor \cite{liu2019,yuan2017}:
+
+\begin{itemize}
+
+\item \textbf{RSSI.} Received Signal Strength Indicator measures the received in-band power at the receiver during the sampling interval.
+
+\item \textbf{LQI.} Link Quality Indicator summarizes the strength and quality of a received packet; higher values generally indicate a stronger and more reliable link.
+
+\item \textbf{SINR.} Signal-to-Interference-and-Noise Ratio compares the desired signal power against the combined interference and background noise, modeled as \(SINR = \frac{P_S}{P_I+P_N}\).
+
+\item \textbf{PCR.} Packet Corruption Rate measures the fraction of received packets that arrive corrupted on a given link.
+
+\item \textbf{SH-Delay.} Single-hop delay measures the one-hop service time after scheduling and can be decomposed as \(d=d_{output}+d_{prop}+d_{tx}+d_{input}\).
+
+\item \textbf{SH-Jitter.} Single-hop jitter captures the packet-to-packet variation of one-hop delay.
+
+\item \textbf{SH-Throughput.} Single-hop throughput measures payload successfully delivered over a link during a fixed interval.
+
+\item \textbf{SH-PRR.} Single-hop packet reception rate measures the percentage of packets successfully delivered over a link and is therefore the complement of packet loss rate.
+
+\end{itemize}
+
+The proposed framework computes distance from 3D position traces using the Euclidean formula:
+\[
+  d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}.
+\]
+This is a standard geometric measure for spatial reasoning \cite{amato1998}. These definitions make the candidate relations interpretable because each is tied to signal strength, reliability, or one-hop service behavior rather than to an abstract detector score.
+
+The repository implementation is an ns-3.37 Wi-Fi ad hoc simulation, not an OAI or 5G NR sidelink testbed. It places the ground station and UAV nodes on a constant-position linear grid and uses a matrix propagation-loss model; after two seconds, a scheduled callback sets 200 dB symmetric loss between UAV-0 and UAV-1. The program records transmit and receive packet metadata, PHY receive signal/noise values and drop events, and MAC queue drops through PostgreSQL callbacks. Optional FlowMonitor output reports aggregate flow throughput, delay, and packet-delivery ratio. These facilities provide trace inputs for future relation checks, but the checked-in code does not derive all eight target metrics as per-link time series or evaluate the nine relations. FlowMonitor's aggregate summaries are not the per-link measurements used by the proposed rules. The code also does not apply Nakagami-Rice fading. OAI RFSimulator and richer UAV channel models are relevant background and possible extensions, not components of this implementation \cite{elkadi2023,li2020,burns1964}.
+
+These metrics support a family of interpretable metamorphic relations. For example, when two nodes move closer under otherwise comparable conditions, received power, link quality, reception rate, and throughput should generally not deteriorate. Likewise, corruption, delay, and jitter should not worsen simply because geometry improved. MetaCellDetect does not treat these relations as hidden model parameters; they are explicit assumptions that can be reviewed, challenged, and adapted for a deployment.
+
+The intended analysis is directional: it asks whether a metric tends to change in the expected direction as distance changes, without assuming a fixed linear slope. The report does not specify a confounder set, window length, test threshold, or significance criterion, so the term \emph{partial correlation} is not used as an implemented method here. No Pearson, Spearman, or partial-correlation calculation appears in the checked-in source or notebook. A reproducible detector will need to define its sampling window, treatment of tied or missing observations, minimum effect size, and persistence rule before these relations can produce alarms.
+
+\section{System Design}
+
+\subsection{Overview}
+
+The research design pairs a source state with a related follow-up state and checks whether their measurements satisfy a domain-defined relation. This is the intended detector, not a function currently present in the repository. The implemented data path is narrower: an ns-3.37 scenario emits packet and queue events, C++ callbacks write records to PostgreSQL, and a Python notebook queries selected event counts and plots time-binned heat maps. The stored information could support future relation checks after a suitable measurement schema and simulation-time alignment are established.
+
+\subsection{Scenario}
+
+The project report depicts one ground station and three UAV nodes in a linear path. In the implementation, these are ns-3 nodes with Wi-Fi ad hoc devices and static routing, not cellular UEs in a sidelink protocol. Their positions are assigned by a constant-position grid allocator; no mobility trajectory is simulated. The 200 dB link-loss event scheduled at 2 s is a deterministic impairment in the current program.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{scenario-topology}
+  \caption{Scenario topology used in MetaCellDetect. A ground station communicates with a linear chain of three UAV nodes along the cellular-sidelink segment.}
+  \Description{A ground station and three UAV nodes arranged in a line.}
+  \label{fig:topology}
+\end{figure}
+
+\subsection{Metamorphic Rule Set}
+
+The research design specifies candidate directional relations rather than a learned latent representation. Let \(T\) be a future-defined observation window for one link, with paired distance and metric observations \(\{(d_t,m_t):t\in T\}\). For exploratory analysis, a rank association can summarize the direction of co-variation:
+\[
+  \rho_s(d,m)=\operatorname{corr}(\operatorname{rank}(d_t),\operatorname{rank}(m_t)).
+\]
+The proposed sign constraints are
+\[
+  \begin{aligned}
+    \rho_s(d,m)&\leq 0 && \text{for quality metrics},\\
+    \rho_s(d,m)&\geq 0 && \text{for impairment metrics}.
+  \end{aligned}
+\]
+Here, quality metrics are RSSI, LQI, SINR, throughput, and PRR; impairment metrics are PCR, delay, and jitter. These signs express trend hypotheses only. A zero or undefined coefficient is not evidence of a violation. An operational detector would require pre-registered thresholds, adequate variation, persistence criteria, and control for changing traffic and channel conditions; these choices are not specified by the current artifacts.
+
+For a given link, the intended expectation is that link-quality and delivery metrics improve or remain stable as distance decreases, while impairment-oriented metrics decrease or remain stable. This is a domain assumption to evaluate, not a rule currently executed by the code.
+
+These rules can still be grouped into three broad categories:
+
+\begin{itemize}
+
+\item \textbf{Signal-quality relations.} RSSI, LQI, and SINR should not move persistently in the wrong direction when geometry improves, unless another cause such as blockage or interference dominates the link.
+
+\item \textbf{Reliability relations.} Packet corruption rate should fall, while packet reception rate should rise or remain stable, under a shorter and cleaner link.
+
+\item \textbf{Latency and capacity relations.} Single-hop delay and jitter should not increase, and single-hop throughput should not collapse, if the path is becoming easier rather than harder.
+
+\end{itemize}
+
+The final report describes nine candidate relations. They are research specifications; the checked-in simulator and notebook do not evaluate them:
+
+\begin{enumerate}
+
+\item \textbf{MR1: RSSI.} Under otherwise comparable conditions, reducing link distance should not reduce RSSI; the candidate trend condition is \(\rho_s(d,\mathrm{RSSI})\leq 0\).
+
+\item \textbf{MR2: LQI.} Reducing distance should not reduce LQI; the candidate trend condition is \(\rho_s(d,\mathrm{LQI})\leq 0\).
+
+\item \textbf{MR3: SINR.} Reducing distance should not reduce SINR when other conditions are comparable; the candidate trend condition is \(\rho_s(d,\mathrm{SINR})\leq 0\).
+
+\item \textbf{MR4: PCR.} Packet corruption should not rise as distance falls (positive rank association).
+
+\item \textbf{MR5: SH-Delay.} Single-hop delay should not rise as distance falls (positive rank association).
+
+\item \textbf{MR6: SH-Jitter.} Single-hop jitter should not rise as distance falls (positive rank association).
+
+\item \textbf{MR7: SH-Throughput.} Single-hop throughput should not fall as distance falls (negative rank association).
+
+\item \textbf{MR8: SH-PRR.} Packet reception rate should not fall as distance falls (negative rank association).
+
+\item \textbf{MR9: \(\beta\) factor.} The report proposes a binary burstiness indicator and treats a transition from 1 to 0 as suspicious when distance decreases. The artifacts do not define how \(\beta\) is calculated or what its two values mean, so this relation is not yet mathematically operational and is excluded from the eight metric trend conditions above.
+
+\end{enumerate}
+
+These relations make the intended assumptions inspectable and testable. They do not, by themselves, establish that a violation is anomalous: distance is only one determinant of link behavior, and a rule can be evaluated fairly only when important covariates and the operating regime are controlled or recorded.
+
+\subsection{Detection and Localization}
+
+The proposed workflow separates detection from localization. Detection would evaluate a relation over a defined window; localization would associate a detected event with a node or link and estimate its onset. The current notebook provides human-readable heat maps of event counts by node and time bucket, but it contains no automated alarm rule, onset estimator, or link-localization algorithm. A triangular or high-contrast pattern is therefore a visual hypothesis to investigate, not a validated signature.
+
+These plots can help an analyst inspect the recorded event distribution. They do not currently combine multiple metric streams, identify a root cause, or drive network reconfiguration.
+
+\subsection{Implementation Path}
+
+The implemented path currently covers simulation, trace collection, database storage, and notebook-based visualization. OAI RFSimulator, a cellular protocol stack, online metamorphic checks, F1/N2 handover, raytracing-channel-emulator, and VRTSIM are not included in the repository. A planned next step is to integrate MetaCellDetect with OpenAirInterface's 5G NR sidelink and use RFSimulator for repeatable software-side experiments before any over-the-air validation. This direction builds on the OAI testbed literature, which reports RFSimulator-based validation; the integration has not yet been implemented in this project \cite{elkadi2023}.
+
+\section{Evaluation}
+
+\subsection{Evaluation Goal}
+
+The artifacts support a limited feasibility assessment of trace collection and visual inspection. They do not document a controlled evaluation of a metamorphic detector, compare detection accuracy or latency, or test recovery actions. Accordingly, the results below are descriptive observations from figures reproduced in the original report; the underlying database export and analysis outputs are not included for independent reproduction.
+
+\subsection{Scenario Summary}
+
+The simulator source creates three UAV nodes and one ground-station node, assigns constant positions on a line, configures Wi-Fi ad hoc devices and static routes, and schedules a 200 dB loss between UAV-0 and UAV-1 at 2 s. A UDP application sends traffic from the last UAV to the ground station. Trace callbacks record packet metadata and PHY/MAC drop events; optional FlowMonitor output summarizes an end-to-end flow. The notebook queries PostgreSQL event tables, bins selected queue-drop or receive-packet counts in 50 ms intervals, merges per-node series, fills missing values with zero, and plots heat maps. The available files do not include the database contents used to produce the report figures, seed-by-seed results, or a documented experimental protocol.
+
+\subsection{Metric Comparison}
+
+A qualitative comparison in the original report shows two exploratory heat maps: queue-drop counts and received-packet counts labeled as physical throughput. They display different spatial and temporal patterns, but the plots alone do not establish which metric detects anomalies earlier or more accurately. In particular, packet counts are not themselves throughput unless normalized by delivered payload and elapsed time. The throughput superiority claim is therefore not supported by the available implementation or reproducible data and is not retained as a finding.
+
+
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{queue-drop}
+    \caption{Queue-drop heat map.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{phy-throughput}
+    \caption{Physical-throughput heat map.}
+  \end{subfigure}
+  \caption{Exploratory event-count heat maps reproduced from the original project report. The left panel shows queue-drop counts and the right panel shows receive-packet counts. The underlying records are not included in the repository, so these plots are not independently reproducible from the checked-in artifacts.}
+  \Description{Two time-series heat maps with node columns and time rows, one for queue-drop counts and one for received-packet counts.}
+  \label{fig:heatmaps}
+\end{figure*}
+
+
+The code records PHY signal and noise values and drop reasons, packet metadata, and MAC queue-drop events. It does not derive RSSI, LQI, SINR, packet corruption rate, single-hop delay, jitter, or single-hop throughput as time series. FlowMonitor can report aggregate flow statistics, but these are not the per-link measurements assumed by the candidate relations. Such distinctions should guide future instrumentation before a metric comparison is attempted \cite{liu2019,yuan2017}.
+
+\subsection{Localization Behavior}
+
+The original report also includes a conceptual localization diagram. It illustrates a possible relationship among link position, time, and downstream propagation, but it is not generated by the current simulator or notebook and does not demonstrate localization performance.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{localization-pattern}
+  \caption{Conceptual illustration of a possible heat-map localization pattern, reproduced from the original report. It is not an output of the checked-in implementation.}
+  \Description{Schematic axes for flow position and time, with a red onset point and blue lines illustrating a hypothetical propagation pattern.}
+  \label{fig:localization}
+\end{figure}
+
+Operational localization remains a research objective: a deployed system would need to report which link is implicated and when the evidence first crosses a validated decision threshold.
+
+\subsection{Failure Response}
+
+The current code does not trigger a handover or other recovery procedure. Connecting validated alarms to a recovery action, then measuring post-action link behavior, is future work.
+
+\subsection{Interpretation}
+
+The available evidence demonstrates event logging and exploratory visualization in a small simulated topology. It does not establish detection effectiveness, metric ranking, anomaly onset accuracy, localization accuracy, or recovery utility. Those are open evaluation questions, not findings of this prototype.
+
+\section{Related Work}
+
+Wireless anomaly detection is often framed as a data-driven inference problem \cite{chandola2009,emmott2013}. In that tradition, researchers train machine-learning or deep-learning models to recognize abnormal traffic, unstable links, or suspicious mobility patterns from historical traces. These methods can capture complex interactions, but they frequently rely on substantial training data and may provide limited insight into why a given alert was raised. For safety-critical or mission-critical wireless systems, that opacity becomes a practical limitation \cite{titouna2020,zhang2021}.
+
+Metamorphic testing comes from a different tradition. It was developed to test systems whose outputs are hard to verify directly, especially when a conventional oracle is missing or expensive to build \cite{chen2018}. Rather than estimating a label from examples, metamorphic testing encodes expected relations between executions and checks whether those relations continue to hold. That perspective has been used widely in software testing and data validation, and more recent work has shown how metamorphic testing can be adapted to autonomous and AI-driven systems \cite{sun2023,yan2019,zhou2019}.
+
+A complementary line of work focuses on open-source 5G NR sidelink implementation. Elkadi et al. \cite{elkadi2023} present an OAI-based over-the-air sidelink testbed that develops key NR sidelink channels, validates them through RFSimulator, and compares simulator behavior with hardware-backed radio experiments. Their work is especially relevant here because it shows that RFSimulator can support software-side validation while staying close to a real protocol stack.
+
+MetaCellDetect connects these directions at the level of research design: it proposes interpretable, relation-based checks and explores trace visualization. Its present execution substrate is ns-3 Wi-Fi rather than OAI, and the repository contains no handover controller or predictive model. The OAI sidelink testbed is a possible future platform for evaluating the framework against a cellular stack.
+
+\section{Discussion}
+
+The proposed relations expose the domain assumptions behind a possible alarm. Because the prototype does not produce alerts, interpretability and detection performance have not yet been empirically assessed. The assumptions require validation across propagation regimes.
+
+The current prototype has substantial limitations. It models Wi-Fi ad hoc communication rather than cellular sidelink; fixes all nodes in place; and uses a configured matrix loss on one node pair rather than a stochastic, distance-dependent channel. The repository does not include an anomaly detector, per-link metric derivation, automated localization, or raw data backing the figures. The notebook's heat maps are exploratory visualizations, and its event counts cannot be interpreted as throughput without payload and time normalization. The limited scenario and missing raw results preclude claims about generalization, accuracy, early warning, or deployment realism.
+
+Future work should begin with reproducibility: export trace data, document configurations and seeds, align measurements to simulation time, and derive per-link metrics. Then formalize each relation (including \(\beta\)), define windows and alarm thresholds, and evaluate controlled impairments across repeated runs against appropriate baselines. Add automated localization and prediction only after these measurements are reliable. Longer term, port the workflow to OAI RFSimulator, add realistic channel emulation, and test handover-triggered recovery.
+
+\section{Conclusion}
+
+MetaCellDetect defines a research direction for interpretable anomaly analysis based on relations between link geometry and communication metrics. The repository implements an ns-3.37 Wi-Fi ad hoc trace-collection prototype with PostgreSQL storage and notebook visualizations. It does not yet implement cellular sidelink, the proposed relation tests, automated localization, OAI integration, or recovery. OAI sidelink with RFSimulator is a planned future platform for repeatable validation. The report's exploratory figures motivate further study, but absent raw data and controlled comparisons they do not establish detector performance or metric superiority. Reproducible instrumentation, formalized rules, and systematic evaluation are prerequisites for those conclusions.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}
