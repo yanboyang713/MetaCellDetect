@@ -15,6 +15,11 @@ The project materials describe a linear topology with one ground station and thr
 
 This work was completed for the University of Virginia course *Wireless Sensing for the Internet of Things*.
 
+* Group Repository and Contributions
+
+- [[https://github.com/yanboyang713/MetaCellDetect.git][GitHub repository]]
+- [[https://github.com/yanboyang713/MetaCellDetect/graphs/contributors][Contributor activity]]
+
 * Project Materials
 
 - [[file:final_report/final-report.pdf][Final report (PDF)]]
